@@ -1,0 +1,10 @@
+---
+- name: Deploy DevOps application
+  hosts: servers
+  become: true
+
+  roles:
+    - common
+    - docker
+    - app
+    - nginx
