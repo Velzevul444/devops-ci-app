@@ -1,0 +1,28 @@
+---
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Configure reverse proxy
+  ansible.builtin.template:
+    src: devops-ci-app.conf.j2
+    dest: /etc/nginx/conf.d/devops-ci-app.conf
+    mode: '0644'
+  notify: Reload Nginx
+
+- name: Start Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Install UFW
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Allow Nginx port in firewall
+  ansible.builtin.command: ufw allow 8088/tcp
+  register: ufw_result
+  changed_when: "'Rules updated' in ufw_result.stdout or 'Rule added' in ufw_result.stdout"
