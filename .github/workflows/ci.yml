@@ -61,3 +61,31 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ghcr.io/velzevul444/devops-ci-app:${{ github.sha }}
+
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, devops-vm]
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-devops-vm
+      cancel-in-progress: false
+    env:
+      VM_HOST: 192.168.56.2
+      ANSIBLE_HOST_KEY_CHECKING: 'True'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Deploy with Ansible
+        working-directory: ansible
+        run: ansible-playbook site.yml -e "app_tag=$GITHUB_SHA"
+      - name: Check through Nginx
+        run: >-
+          curl --fail --show-error --silent
+          --connect-timeout 5 --max-time 10
+          --retry 5 --retry-delay 2 --retry-connrefused
+          "http://${VM_HOST}:8088/health"
