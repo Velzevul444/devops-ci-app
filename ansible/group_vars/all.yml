@@ -1,4 +1,5 @@
 ---
 app_name: devops-ci-app
-app_image: ghcr.io/velzevul444/devops-ci-app:d7937cff1b58d19c69f9b51a920055eb6a950583
+app_image: ghcr.io/velzevul444/devops-ci-app
+app_tag: d7937cff1b58d19c69f9b51a920055eb6a950583
 app_port: 8090
